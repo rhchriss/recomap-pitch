@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RECOMAP — Pitch Comerciantes Valparaíso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root {
+  --p900:#1a0f3a; --p800:#26215C; --p700:#3C3489; --p600:#534AB7;
+  --p500:#7F77DD; --p400:#AFA9EC; --p300:#CECBF6; --p200:#EEEDFE;
+  --p100:#f5f3ff; --ink:#18122B; --muted:#6b6694; --faint:#e8e5f5;
+  --white:#ffffff; --accent:#F6C343;
+  --font-head:'Syne',sans-serif;
+  --font-body:'Inter',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-snap-type:y mandatory;overflow-y:scroll;overflow-x:hidden;scroll-behavior:smooth;}
+body{font-family:var(--font-body);background:var(--ink);color:var(--white);}
+
+/* ── SPLASH ── */
+#splash-screen{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--p800);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity 0.9s ease,visibility 0.9s ease;
+}
+#splash-screen.out{opacity:0;visibility:hidden;pointer-events:none;}
+.spl-ring{
+  width:108px;height:108px;border-radius:30px;
+  background:linear-gradient(135deg,var(--p600),var(--p900));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 0 rgba(127,119,221,0.45);
+  animation:sring 2.2s infinite;
+  opacity:0;transform:scale(0.55);
+  transition:all 0.65s cubic-bezier(0.34,1.56,0.64,1);
+}
+.spl-ring.on{opacity:1;transform:scale(1);}
+.spl-ring i{font-size:50px;color:var(--p300);}
+.spl-name{
+  font-family:var(--font-head);font-size:46px;font-weight:800;
+  letter-spacing:0.14em;color:#fff;margin-top:22px;
+  opacity:0;transform:translateY(18px);
+  transition:all 0.55s 0.28s ease;
+}
+.spl-name.on{opacity:1;transform:translateY(0);}
+.spl-tagline{
+  font-size:14px;color:var(--p400);letter-spacing:0.07em;margin-top:7px;
+  opacity:0;transition:opacity 0.45s 0.55s;
+}
+.spl-tagline.on{opacity:1;}
+.spl-track{
+  width:130px;height:3px;background:rgba(127,119,221,0.22);border-radius:3px;
+  margin-top:38px;overflow:hidden;
+  opacity:0;transition:opacity 0.3s 0.65s;
+}
+.spl-track.on{opacity:1;}
+.spl-fill{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,var(--p500),var(--p300));border-radius:3px;
+  transition:width 3.3s 0.75s ease-in-out;
+}
+.spl-fill.go{width:100%;}
+.spl-dots{
+  display:flex;gap:9px;margin-top:30px;
+  opacity:0;transition:opacity 0.4s 0.95s;
+}
+.spl-dots.on{opacity:1;}
+.sdot-anim{
+  width:7px;height:7px;border-radius:50%;background:var(--p500);
+  animation:sdota 0.85s ease infinite;
+}
+.sdot-anim:nth-child(2){animation-delay:0.2s;}
+.sdot-anim:nth-child(3){animation-delay:0.4s;}
+@keyframes sdota{0%,100%{opacity:.3;transform:scale(1);}50%{opacity:1;transform:scale(1.4);}}
+@keyframes sring{0%,100%{box-shadow:0 0 0 0 rgba(127,119,221,.45);}70%{box-shadow:0 0 0 22px rgba(127,119,221,0);}}
+
+/* ── SCROLL SNAP SECTIONS ── */
+section{
+  scroll-snap-align:start;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  position:relative;overflow:hidden;
+}
+
+/* ── NAV (sin badge) ── */
+nav{
+  position:absolute;top:0;left:0;right:0;z-index:100;
+  background:rgba(24,18,43,0.88);backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(127,119,221,0.12);
+  padding:0 3rem;height:62px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.nav-logo{
+  font-family:var(--font-head);font-size:18px;font-weight:800;
+  color:#fff;letter-spacing:0.12em;display:flex;align-items:center;gap:10px;
+}
+.nav-pulse{
+  width:9px;height:9px;border-radius:50%;background:var(--p500);
+  animation:npulse 2s infinite;
+}
+@keyframes npulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.4);}}
+.nav-num{font-size:12px;color:var(--p400);font-weight:500;letter-spacing:0.04em;}
+
+/* ── SCROLL HINT ── */
+.scroll-hint{
+  position:absolute;bottom:1.8rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  animation:bounceY 2s ease-in-out infinite;cursor:pointer;z-index:50;
+}
+.scroll-hint span{font-size:11px;letter-spacing:0.1em;color:rgba(206,203,246,.4);text-transform:uppercase;font-weight:500;}
+.scroll-hint i{font-size:20px;color:rgba(206,203,246,.3);}
+@keyframes bounceY{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(7px);}}
+
+/* ── TYPOGRAPHY SYSTEM ── */
+.eyebrow{
+  font-size:12px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--p400);margin-bottom:1.2rem;
+  display:flex;align-items:center;gap:12px;
+}
+.eyebrow::before{content:'';width:28px;height:1.5px;background:var(--p500);}
+h1.display{
+  font-family:var(--font-head);
+  font-size:clamp(48px,6.5vw,82px);
+  font-weight:800;line-height:1.03;
+  color:#fff;margin-bottom:1.4rem;letter-spacing:-0.01em;
+}
+h1.display em,h2.display em{color:var(--p400);font-style:normal;}
+h2.display{
+  font-family:var(--font-head);
+  font-size:clamp(38px,5vw,62px);
+  font-weight:800;line-height:1.06;
+  color:#fff;margin-bottom:1.2rem;letter-spacing:-0.01em;
+}
+.lead{
+  font-size:18px;font-weight:400;line-height:1.7;
+  color:rgba(206,203,246,.75);max-width:460px;margin-bottom:2rem;
+}
+.body-text{
+  font-size:16px;font-weight:400;line-height:1.7;
+  color:rgba(206,203,246,.65);
+}
+
+/* ── SLIDE 1: GANCHO ── */
+#s1{
+  background:radial-gradient(ellipse at 70% 25%, rgba(83,74,183,.38) 0%, transparent 60%),
+             radial-gradient(ellipse at 15% 85%, rgba(63,52,137,.22) 0%, transparent 55%),
+             linear-gradient(160deg,#1a0f3a 0%,#18122B 100%);
+  align-items:center;justify-content:center;
+}
+.gancho-wrap{
+  display:flex;align-items:center;gap:90px;
+  max-width:1080px;width:100%;padding:80px 4rem 5rem;
+  position:relative;z-index:2;
+}
+.gancho-text{flex:1;}
+.stat-pill{
+  display:inline-flex;align-items:center;gap:16px;
+  background:rgba(246,195,67,.1);border:1px solid rgba(246,195,67,.28);
+  border-radius:14px;padding:14px 22px;margin-bottom:1.6rem;
+}
+.stat-big{font-family:var(--font-head);font-size:36px;font-weight:800;color:var(--accent);}
+.stat-label{font-size:15px;font-weight:400;color:rgba(255,255,255,.7);line-height:1.45;max-width:200px;}
+.gancho-phone{flex-shrink:0;}
+
+/* ── PHONE COMPONENT ── */
+.phone-device{
+  width:210px;
+  background:#0d0920;border-radius:42px;padding:11px;
+  border:2.5px solid var(--p800);
+  box-shadow:0 40px 90px rgba(10,8,30,.7),0 0 0 1px rgba(127,119,221,.1);
+  animation:floatPhone 5s ease-in-out infinite;
+}
+@keyframes floatPhone{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+.phone-device .pnotch{
+  width:64px;height:17px;background:#0d0920;
+  border-radius:0 0 11px 11px;margin:0 auto 6px;
+}
+.phone-device .pscreen{border-radius:30px;overflow:hidden;background:var(--p100);}
+.phone-device .pbar{
+  width:56px;height:4px;background:var(--p900);
+  border-radius:4px;margin:8px auto 0;
+}
+
+/* Phone screen internals */
+.pscreen-inner{min-height:320px;display:flex;flex-direction:column;background:var(--p100);}
+.pscr-head{padding:11px 13px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--faint);background:#fff;}
+.pscr-dot{width:7px;height:7px;border-radius:50%;background:var(--p500);}
+.pscr-name{font-family:var(--font-head);font-size:12px;font-weight:700;color:var(--p700);letter-spacing:0.08em;}
+.pscr-bell{font-size:15px;color:var(--p500);margin-left:auto;}
+.pscr-body{padding:11px;flex:1;}
+.pscr-notif{
+  background:var(--p200);border-radius:11px;padding:10px 12px;
+  margin-bottom:9px;border:1.5px solid var(--p300);
+}
+.pscr-notif .nt{font-size:9px;font-weight:700;color:var(--p600);letter-spacing:.08em;margin-bottom:3px;}
+.pscr-notif .nb{font-family:var(--font-head);font-size:19px;font-weight:700;color:var(--p800);}
+.pscr-notif .ns{font-size:9px;color:var(--p600);margin-top:2px;}
+.pscr-map{
+  background:var(--p200);border-radius:11px;height:70px;
+  position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  margin-bottom:9px;
+}
+.mappin{width:9px;height:9px;border-radius:50%;background:var(--p600);position:absolute;}
+.maplbl{font-size:9px;color:var(--p700);font-weight:600;}
+.pscr-cal{display:flex;gap:4px;}
+.pcday{flex:1;text-align:center;padding:5px 1px;border-radius:7px;background:#fff;border:1px solid var(--faint);}
+.pcday.on{background:var(--p700);border-color:var(--p700);}
+.pcday .dn{font-size:7.5px;color:var(--p400);}
+.pcday.on .dn{color:var(--p300);}
+.pcday .dd{font-size:11px;font-weight:600;color:var(--ink);}
+.pcday.on .dd{color:#fff;}
+.pcday .di{font-size:8px;color:var(--p500);}
+.pcday.on .di{color:var(--p300);}
+.pscr-nav{
+  display:flex;justify-content:space-around;padding:7px 0;
+  border-top:1px solid var(--faint);background:#fff;margin-top:auto;
+}
+.pnb{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.pnb i{font-size:16px;color:var(--p400);}
+.pnb span{font-size:8px;color:var(--p400);}
+.pnb.on i,.pnb.on span{color:var(--p700);}
+
+/* ── SLIDE 2: NECESIDAD ── */
+#s2{
+  background:linear-gradient(160deg,#18122B 0%,#1a0f3a 100%);
+  align-items:center;justify-content:center;
+}
+.necesidad-wrap{
+  display:flex;align-items:center;gap:80px;
+  max-width:1080px;width:100%;padding:80px 4rem 5rem;
+}
+.necesidad-left{flex:1;}
+.necesidad-right{flex:1;display:flex;flex-direction:column;gap:14px;max-width:400px;}
+.prob-card{
+  background:rgba(255,255,255,.04);border:1px solid rgba(127,119,221,.18);
+  border-radius:16px;padding:18px 20px;
+  display:flex;gap:16px;align-items:flex-start;
+  cursor:pointer;transition:all .25s;
+}
+.prob-card:hover{background:rgba(127,119,221,.12);border-color:rgba(127,119,221,.45);transform:translateX(6px);}
+.prob-ico{
+  width:42px;height:42px;border-radius:12px;flex-shrink:0;
+  background:rgba(127,119,221,.15);display:flex;align-items:center;justify-content:center;
+}
+.prob-ico i{font-size:20px;color:var(--p400);}
+.prob-title{font-size:16px;font-weight:600;color:#fff;margin-bottom:4px;}
+.prob-sub{font-size:14px;color:rgba(206,203,246,.55);line-height:1.5;}
+
+/* ── SLIDE 3: ACERCAMIENTO ── */
+#s3{
+  background:linear-gradient(160deg,#1c1040 0%,#18122B 100%);
+  align-items:center;justify-content:center;
+}
+.acerco-wrap{
+  display:flex;align-items:center;gap:80px;
+  max-width:1080px;width:100%;padding:80px 4rem 5rem;
+}
+.acerco-left{flex:1;display:flex;flex-direction:column;gap:18px;}
+.feat-row{
+  background:rgba(255,255,255,.03);border:1px solid rgba(127,119,221,.12);
+  border-radius:16px;padding:20px 22px;
+  display:flex;gap:18px;align-items:flex-start;
+  cursor:default;transition:all .25s;
+}
+.feat-row:hover{background:rgba(83,74,183,.16);border-color:var(--p600);}
+.feat-n{
+  font-family:var(--font-head);font-size:26px;font-weight:800;
+  color:var(--p500);min-width:36px;line-height:1;padding-top:2px;
+}
+.feat-body .ft{font-size:16px;font-weight:600;color:#fff;margin-bottom:5px;}
+.feat-body .fs{font-size:14px;color:rgba(206,203,246,.6);line-height:1.55;}
+.acerco-right{flex-shrink:0;}
+
+/* ── SLIDE 4: BENEFICIOS (visual) ── */
+#s4{
+  background:linear-gradient(160deg,#1a0f3a 0%,#100d24 100%);
+  align-items:center;justify-content:center;
+}
+.ben-wrap{
+  max-width:1080px;width:100%;padding:80px 4rem 5rem;
+}
+.ben-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:2rem;
+}
+.ben-card{
+  background:rgba(255,255,255,.04);border:1px solid rgba(127,119,221,.15);
+  border-radius:18px;padding:24px;
+  cursor:default;transition:all .3s ease;
+  display:flex;flex-direction:column;gap:14px;
+  position:relative;overflow:hidden;
+}
+.ben-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at top left, rgba(127,119,221,.15) 0%, transparent 65%);
+  opacity:0;transition:opacity .3s;
+}
+.ben-card:hover{border-color:var(--p500);transform:translateY(-6px);box-shadow:0 20px 40px rgba(83,74,183,.2);}
+.ben-card:hover::before{opacity:1;}
+.ben-icon-wrap{
+  width:52px;height:52px;border-radius:15px;
+  background:rgba(127,119,221,.18);
+  display:flex;align-items:center;justify-content:center;
+}
+.ben-icon-wrap i{font-size:26px;color:var(--p400);}
+.ben-card:hover .ben-icon-wrap{background:rgba(127,119,221,.3);}
+.ben-card:hover .ben-icon-wrap i{color:var(--p300);}
+.ben-title{font-size:17px;font-weight:700;color:#fff;line-height:1.3;}
+.ben-desc{font-size:14px;color:rgba(206,203,246,.58);line-height:1.6;}
+
+/* ── SLIDE 5: COMPETENCIA ── */
+#s5{
+  background:linear-gradient(160deg,#18122B 0%,#1a0f3a 100%);
+  align-items:center;justify-content:center;
+}
+.comp-wrap{
+  display:flex;align-items:center;gap:80px;
+  max-width:1080px;width:100%;padding:80px 4rem 5rem;
+}
+.comp-left{flex:1;}
+.comp-right{flex:1;display:flex;flex-direction:column;gap:12px;}
+.comp-row{
+  display:flex;align-items:center;gap:16px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(127,119,221,.12);
+  border-radius:14px;padding:16px 20px;
+}
+.comp-row.winner{background:rgba(83,74,183,.22);border-color:var(--p500);}
+.comp-icon{
+  width:38px;height:38px;border-radius:10px;
+  background:rgba(127,119,221,.12);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.comp-icon i{font-size:19px;color:var(--p400);}
+.comp-row.winner .comp-icon{background:rgba(83,74,183,.4);}
+.comp-row.winner .comp-icon i{color:var(--p300);}
+.comp-label{font-size:15px;font-weight:500;color:rgba(255,255,255,.7);flex:1;}
+.comp-row.winner .comp-label{font-weight:700;color:#fff;}
+.comp-badge{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:.04em;}
+.comp-badge.no{background:rgba(239,68,68,.14);color:#f87171;border:1px solid rgba(239,68,68,.25);}
+.comp-badge.si{background:rgba(127,119,221,.22);color:var(--p300);border:1px solid rgba(127,119,221,.35);}
+
+/* ── SLIDE 6: CIERRE ── */
+#s6{
+  background:#fff;color:var(--ink);
+  scroll-snap-align:start;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  overflow-y:visible;
+}
+/* cierre hero */
+.cierre-hero{
+  min-height:100vh;
+  background:radial-gradient(ellipse at 60% 40%, rgba(83,74,183,.28) 0%, transparent 60%),
+             linear-gradient(160deg,#1a0f3a 0%,#18122B 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:4rem;text-align:center;color:#fff;position:relative;
+  scroll-snap-align:start;
+}
+.cierre-eyebrow{
+  font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--p400);margin-bottom:1.5rem;
+  display:flex;align-items:center;gap:12px;
+}
+.cierre-eyebrow::before,.cierre-eyebrow::after{content:'';width:28px;height:1.5px;background:var(--p500);}
+.cierre-headline{
+  font-family:var(--font-head);font-size:clamp(38px,5.5vw,66px);
+  font-weight:800;color:#fff;line-height:1.05;
+  margin-bottom:1.2rem;max-width:680px;
+}
+.cierre-headline em{color:var(--p400);font-style:normal;}
+.cierre-sub{
+  font-size:18px;font-weight:400;color:rgba(206,203,246,.7);
+  max-width:500px;line-height:1.7;margin-bottom:2.8rem;
+}
+.btn-group{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;}
+.btn-primary{
+  background:var(--p600);color:#fff;border:none;
+  padding:16px 34px;border-radius:14px;
+  font-family:var(--font-body);font-size:16px;font-weight:700;
+  cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:9px;
+  box-shadow:0 10px 28px rgba(83,74,183,.42);
+}
+.btn-primary:hover{background:var(--p500);transform:translateY(-3px);box-shadow:0 14px 36px rgba(83,74,183,.5);}
+.btn-secondary{
+  background:transparent;color:var(--p300);border:1.5px solid rgba(127,119,221,.38);
+  padding:15px 30px;border-radius:14px;
+  font-family:var(--font-body);font-size:16px;font-weight:600;
+  cursor:pointer;transition:all .2s;
+}
+.btn-secondary:hover{border-color:var(--p500);color:#fff;}
+/* cierre equipo */
+.cierre-equipo{
+  padding:5rem 4rem;background:#fff;color:var(--ink);
+  scroll-snap-align:start;min-height:100vh;
+  display:flex;align-items:center;
+}
+.equipo-inner{max-width:900px;margin:0 auto;width:100%;}
+.cs-eyebrow{
+  font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--p600);display:flex;align-items:center;gap:12px;margin-bottom:1rem;
+}
+.cs-eyebrow::before{content:'';width:28px;height:1.5px;background:var(--p500);}
+.cs-title{
+  font-family:var(--font-head);font-size:clamp(28px,4vw,44px);
+  font-weight:800;color:var(--p800);margin-bottom:1rem;line-height:1.1;
+}
+.cs-sub{font-size:17px;color:var(--muted);line-height:1.7;max-width:520px;margin-bottom:2.5rem;}
+.team-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:2.5rem;}
+.team-card{
+  background:var(--p100);border:1px solid var(--faint);border-radius:18px;
+  padding:20px 22px;display:flex;gap:16px;align-items:center;
+  transition:all .2s;
+}
+.team-card:hover{border-color:var(--p300);box-shadow:0 6px 20px rgba(60,52,137,.08);}
+.team-av{
+  width:48px;height:48px;border-radius:50%;flex-shrink:0;
+  background:var(--p200);display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-size:15px;font-weight:800;color:var(--p700);
+}
+.team-name{font-size:16px;font-weight:600;color:var(--p800);margin-bottom:3px;}
+.team-role{font-size:13px;color:var(--muted);}
+/* cierre stats */
+.cierre-stats{
+  padding:5rem 4rem;
+  background:var(--p800);color:#fff;
+  scroll-snap-align:start;min-height:100vh;
+  display:flex;align-items:center;
+}
+.stats-inner{max-width:900px;margin:0 auto;width:100%;text-align:center;}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:2.5rem;}
+.stat-box{
+  background:rgba(255,255,255,.07);border:1px solid rgba(127,119,221,.2);
+  border-radius:20px;padding:30px 24px;text-align:center;
+}
+.stat-num{font-family:var(--font-head);font-size:48px;font-weight:800;color:var(--p300);}
+.stat-lbl{font-size:15px;color:rgba(206,203,246,.6);margin-top:6px;line-height:1.4;}
+/* footer */
+.cierre-footer{
+  background:var(--p900);color:rgba(255,255,255,.45);
+  padding:2.5rem 4rem;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.footer-logo{font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--p400);letter-spacing:.12em;}
+.footer-copy{font-size:12px;font-weight:400;}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(24,18,43,.72);z-index:300;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(8px);
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{
+  background:#fff;border-radius:26px;padding:2.6rem;max-width:460px;width:92%;
+  transform:translateY(18px) scale(.97);opacity:0;
+  transition:transform .35s cubic-bezier(0.34,1.56,0.64,1),opacity .3s;
+  position:relative;color:var(--ink);
+}
+.modal-overlay.open .modal{transform:translateY(0) scale(1);opacity:1;}
+.modal-tag{
+  display:inline-block;font-size:11px;font-weight:700;
+  padding:3px 13px;border-radius:20px;
+  background:var(--p200);color:var(--p700);
+  margin-bottom:1rem;letter-spacing:.06em;text-transform:uppercase;
+}
+.modal-ico{
+  width:52px;height:52px;border-radius:15px;
+  background:var(--p200);display:flex;align-items:center;justify-content:center;
+  margin-bottom:1.2rem;
+}
+.modal-ico i{font-size:26px;color:var(--p600);}
+.modal h3{font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--p800);margin-bottom:.75rem;}
+.modal p{font-size:15px;color:var(--muted);line-height:1.7;}
+.modal-close{
+  position:absolute;top:1.3rem;right:1.3rem;
+  width:34px;height:34px;border-radius:50%;
+  background:var(--faint);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.modal-close:hover{background:var(--p200);}
+.modal-close i{font-size:17px;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<!-- ── SPLASH ── -->
+<div id="splash-screen">
+  <div class="spl-ring" id="splRing"><i class="ti ti-map-pin"></i></div>
+  <div class="spl-name" id="splName">RECOMAP</div>
+  <div class="spl-tagline" id="splSub">Valparaíso · Recolección inteligente</div>
+  <div class="spl-track" id="splTrack"><div class="spl-fill" id="splFill"></div></div>
+  <div class="spl-dots" id="splDots">
+    <div class="sdot-anim"></div>
+    <div class="sdot-anim"></div>
+    <div class="sdot-anim"></div>
+  </div>
+</div>
+
+<!-- ── MODAL ── -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModalBtn()"><i class="ti ti-x"></i></button>
+    <div class="modal-tag" id="m-tag">info</div>
+    <div class="modal-ico"><i id="m-icon" class="ti ti-bell"></i></div>
+    <h3 id="m-title">Título</h3>
+    <p id="m-text">Descripción</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     SLIDE 1 — GANCHO
+════════════════════════════════ -->
+<section id="s1">
+  <nav>
+    <div class="nav-logo"><div class="nav-pulse"></div>RECOMAP</div>
+    <div class="nav-num">01 / 06</div>
+  </nav>
+
+  <div class="gancho-wrap">
+    <div class="gancho-text">
+      <div class="eyebrow">Gancho</div>
+      <h1 class="display">¿Cuánto te<br>ha costado<br>perder el<br><em>camión?</em></h1>
+      <div class="stat-pill">
+        <div class="stat-big">7 de 10</div>
+        <div class="stat-label">comerciantes no saben cuándo pasa la basura en Valparaíso.</div>
+      </div>
+      <p class="lead">La basura acumulada no es descuido — es <strong>falta de información</strong> a tiempo.</p>
+    </div>
+    <div class="gancho-phone">
+      <div class="phone-device">
+        <div class="pnotch"></div>
+        <div class="pscreen">
+          <div class="pscreen-inner">
+            <div class="pscr-head">
+              <div class="pscr-dot"></div>
+              <span class="pscr-name">RECOMAP</span>
+              <i class="ti ti-bell pscr-bell"></i>
+            </div>
+            <div class="pscr-body">
+              <div class="pscr-notif">
+                <div class="nt">PRÓXIMA RECOLECCIÓN</div>
+                <div class="nb">Mañana 08:00</div>
+                <div class="ns">Sector Cardonal · Camión municipal</div>
+              </div>
+              <div class="pscr-map">
+                <div class="mappin" style="top:20px;left:42px;"></div>
+                <div class="mappin" style="top:38px;left:86px;"></div>
+                <div class="mappin" style="top:16px;left:134px;"></div>
+                <span class="maplbl">Contenedores cercanos</span>
+              </div>
+              <div class="pscr-cal">
+                <div class="pcday on"><div class="dn">lun</div><div class="dd">26</div></div>
+                <div class="pcday"><div class="dn">mar</div><div class="dd">27</div></div>
+                <div class="pcday"><div class="dn">mié</div><div class="dd">28</div><div class="di"><i class="ti ti-truck" style="font-size:8px;"></i></div></div>
+                <div class="pcday"><div class="dn">jue</div><div class="dd">29</div></div>
+                <div class="pcday"><div class="dn">vie</div><div class="dd">30</div><div class="di"><i class="ti ti-truck" style="font-size:8px;"></i></div></div>
+              </div>
+            </div>
+            <div class="pscr-nav">
+              <div class="pnb on"><i class="ti ti-home"></i><span>inicio</span></div>
+              <div class="pnb"><i class="ti ti-map"></i><span>mapa</span></div>
+              <div class="pnb"><i class="ti ti-alert-circle"></i><span>reportar</span></div>
+              <div class="pnb"><i class="ti ti-user"></i><span>perfil</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="pbar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint" onclick="document.getElementById('s2').scrollIntoView({behavior:'smooth'})">
+    <span>Siguiente</span>
+    <i class="ti ti-chevron-down"></i>
+  </div>
+</section>
+
+<!-- ════════════════════════════════
+     SLIDE 2 — NECESIDAD
+════════════════════════════════ -->
+<section id="s2">
+  <nav>
+    <div class="nav-logo"><div class="nav-pulse"></div>RECOMAP</div>
+    <div class="nav-num">02 / 06</div>
+  </nav>
+
+  <div class="necesidad-wrap">
+    <div class="necesidad-left">
+      <div class="eyebrow">Necesidad</div>
+      <h2 class="display">El problema<br>real de los<br><em>comerciantes</em></h2>
+      <p class="lead">Los feriantes y vendedores de Valparaíso pierden tiempo y reputación por no saber cuándo pasa el camión.</p>
+    </div>
+    <div class="necesidad-right">
+      <div class="prob-card" onclick="openModal('user1')">
+        <div class="prob-ico"><i class="ti ti-trash"></i></div>
+        <div>
+          <div class="prob-title">Basura acumulada en el puesto</div>
+          <div class="prob-sub">"Contenedores escasos y muy separados" — Catalina, Cardonal</div>
+        </div>
+      </div>
+      <div class="prob-card" onclick="openModal('user2')">
+        <div class="prob-ico"><i class="ti ti-map-pin-off"></i></div>
+        <div>
+          <div class="prob-title">Cerros sin servicio visible</div>
+          <div class="prob-sub">"En los cerros no llega nada" — María, San Sebastián</div>
+        </div>
+      </div>
+      <div class="prob-card">
+        <div class="prob-ico"><i class="ti ti-bell-off"></i></div>
+        <div>
+          <div class="prob-title">Sin aviso anticipado</div>
+          <div class="prob-sub">No existe canal directo entre comerciantes y el municipio.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint" onclick="document.getElementById('s3').scrollIntoView({behavior:'smooth'})">
+    <span>Siguiente</span>
+    <i class="ti ti-chevron-down"></i>
+  </div>
+</section>
+
+<!-- ════════════════════════════════
+     SLIDE 3 — ACERCAMIENTO
+════════════════════════════════ -->
+<section id="s3">
+  <nav>
+    <div class="nav-logo"><div class="nav-pulse"></div>RECOMAP</div>
+    <div class="nav-num">03 / 06</div>
+  </nav>
+
+  <div class="acerco-wrap">
+    <div class="acerco-left">
+      <div class="eyebrow">Acercamiento</div>
+      <h2 class="display">Así lo<br><em>resolvemos</em></h2>
+      <div class="feat-row">
+        <div class="feat-n">01</div>
+        <div class="feat-body">
+          <div class="ft">Notificación anticipada</div>
+          <div class="fs">Te avisamos el día anterior cuándo pasa el camión en tu sector.</div>
+        </div>
+      </div>
+      <div class="feat-row">
+        <div class="feat-n">02</div>
+        <div class="feat-body">
+          <div class="ft">Mapa de contenedores</div>
+          <div class="fs">Ve en tiempo real cuáles están disponibles y cuáles llenos.</div>
+        </div>
+      </div>
+      <div class="feat-row">
+        <div class="feat-n">03</div>
+        <div class="feat-body">
+          <div class="ft">Reporte directo al municipio</div>
+          <div class="fs">Foto + GPS en un toque. El municipio actúa más rápido.</div>
+        </div>
+      </div>
+    </div>
+    <div class="acerco-right">
+      <div class="phone-device">
+        <div class="pnotch"></div>
+        <div class="pscreen">
+          <div style="min-height:320px;display:flex;flex-direction:column;background:#26215C;align-items:center;justify-content:center;padding:1.8rem;gap:14px;">
+            <div style="width:64px;height:64px;background:#534AB7;border-radius:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(83,74,183,0.2);">
+              <i class="ti ti-map-pin" style="font-size:32px;color:#CECBF6;"></i>
+            </div>
+            <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;letter-spacing:0.1em;">RECOMAP</div>
+            <div style="font-size:10px;color:#7F77DD;letter-spacing:0.06em;">Valparaíso · Recolección</div>
+            <div style="width:80px;height:3px;background:#3C3489;border-radius:3px;overflow:hidden;margin-top:6px;">
+              <div style="height:100%;width:100%;background:#AFA9EC;border-radius:3px;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="pbar"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint" onclick="document.getElementById('s4').scrollIntoView({behavior:'smooth'})">
+    <span>Siguiente</span>
+    <i class="ti ti-chevron-down"></i>
+  </div>
+</section>
+
+<!-- ════════════════════════════════
+     SLIDE 4 — BENEFICIOS (visual)
+════════════════════════════════ -->
+<section id="s4">
+  <nav>
+    <div class="nav-logo"><div class="nav-pulse"></div>RECOMAP</div>
+    <div class="nav-num">04 / 06</div>
+  </nav>
+
+  <div class="ben-wrap">
+    <div class="eyebrow">Beneficios</div>
+    <h2 class="display">Lo que <em>ganas tú</em></h2>
+    <div class="ben-grid">
+      <div class="ben-card">
+        <div class="ben-icon-wrap"><i class="ti ti-clock"></i></div>
+        <div class="ben-title">Tiempo de vuelta</div>
+        <div class="ben-desc">Sabes exactamente cuándo actuar. Sin esperas.</div>
+      </div>
+      <div class="ben-card">
+        <div class="ben-icon-wrap"><i class="ti ti-currency-dollar"></i></div>
+        <div class="ben-title">Sin multas</div>
+        <div class="ben-desc">Evitas sanciones por mal manejo de residuos.</div>
+      </div>
+      <div class="ben-card">
+        <div class="ben-icon-wrap"><i class="ti ti-map-2"></i></div>
+        <div class="ben-title">Sector más limpio</div>
+        <div class="ben-desc">Menos basura atrae más clientes y mejor imagen.</div>
+      </div>
+      <div class="ben-card">
+        <div class="ben-icon-wrap"><i class="ti ti-bell-ringing"></i></div>
+        <div class="ben-title">Alertas personalizadas</div>
+        <div class="ben-desc">Solo recibes avisos de tu zona y horario.</div>
+      </div>
+      <div class="ben-card">
+        <div class="ben-icon-wrap"><i class="ti ti-message-report"></i></div>
+        <div class="ben-title">Voz ante el municipio</div>
+        <div class="ben-desc">Reporta y haz seguimiento desde tu teléfono.</div>
+      </div>
+      <div class="ben-card">
+        <div class="ben-icon-wrap"><i class="ti ti-device-mobile"></i></div>
+        <div class="ben-title">Simple y gratuita</div>
+        <div class="ben-desc">Descarga, registra tu sector y listo.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint" onclick="document.getElementById('s5').scrollIntoView({behavior:'smooth'})">
+    <span>Siguiente</span>
+    <i class="ti ti-chevron-down"></i>
+  </div>
+</section>
+
+<!-- ════════════════════════════════
+     SLIDE 5 — COMPETENCIA
+════════════════════════════════ -->
+<section id="s5">
+  <nav>
+    <div class="nav-logo"><div class="nav-pulse"></div>RECOMAP</div>
+    <div class="nav-num">05 / 06</div>
+  </nav>
+
+  <div class="comp-wrap">
+    <div class="comp-left">
+      <div class="eyebrow">Competencia</div>
+      <h2 class="display">¿Por qué<br><em>RECOMAP</em><br>y no otra?</h2>
+      <p class="lead">Ninguna alternativa fue diseñada para el comerciante callejero de Valparaíso.</p>
+    </div>
+    <div class="comp-right">
+      <div class="comp-row">
+        <div class="comp-icon"><i class="ti ti-browser"></i></div>
+        <div class="comp-label">Sitio web municipal</div>
+        <span class="comp-badge no">Sin alertas</span>
+      </div>
+      <div class="comp-row">
+        <div class="comp-icon"><i class="ti ti-phone-call"></i></div>
+        <div class="comp-label">Llamar al municipio</div>
+        <span class="comp-badge no">Lento</span>
+      </div>
+      <div class="comp-row">
+        <div class="comp-icon"><i class="ti ti-users"></i></div>
+        <div class="comp-label">Preguntar a vecinos</div>
+        <span class="comp-badge no">No confiable</span>
+      </div>
+      <div class="comp-row">
+        <div class="comp-icon"><i class="ti ti-map-search"></i></div>
+        <div class="comp-label">Apps genéricas de mapa</div>
+        <span class="comp-badge no">Sin calendario</span>
+      </div>
+      <div class="comp-row winner">
+        <div class="comp-icon"><i class="ti ti-map-pin"></i></div>
+        <div class="comp-label">RECOMAP</div>
+        <span class="comp-badge si">Hecha para ti</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint" onclick="document.getElementById('cierre-hero').scrollIntoView({behavior:'smooth'})">
+    <span>Siguiente</span>
+    <i class="ti ti-chevron-down"></i>
+  </div>
+</section>
+
+<!-- ════════════════════════════════
+     SLIDE 6 — CIERRE (scroll interno)
+════════════════════════════════ -->
+<section id="s6" style="scroll-snap-align:none;min-height:unset;display:block;">
+
+  <!-- 6a: Hero cierre -->
+  <div class="cierre-hero" id="cierre-hero">
+    <nav style="position:absolute;top:0;left:0;right:0;">
+      <div class="nav-logo"><div class="nav-pulse"></div>RECOMAP</div>
+      <div class="nav-num">06 / 06</div>
+    </nav>
+    <div class="cierre-eyebrow">Cierre</div>
+    <h2 class="cierre-headline">Valparaíso limpio<br>empieza <em>contigo</em></h2>
+    <p class="cierre-sub">Únete a los primeros comerciantes que prueban RECOMAP. Sé parte del cambio que tu ciudad necesita.</p>
+    <div class="btn-group">
+      <button class="btn-primary" onclick="openModal('cta-descarga')">
+        <i class="ti ti-device-mobile-down"></i>
+        Quiero ser beta tester
+      </button>
+      <button class="btn-secondary" onclick="openModal('cta-contacto')">
+        Hablar con el equipo
+      </button>
+    </div>
+    <div class="scroll-hint" onclick="document.getElementById('cierre-equipo').scrollIntoView({behavior:'smooth'})">
+      <span>Conoce al equipo</span>
+      <i class="ti ti-chevron-down"></i>
+    </div>
+  </div>
+
+  <!-- 6b: Equipo -->
+  <div class="cierre-equipo" id="cierre-equipo">
+    <div class="equipo-inner">
+      <div class="cs-eyebrow">Equipo DuocUC</div>
+      <h3 class="cs-title">Estudiantes que trabajan<br>para su ciudad</h3>
+      <p class="cs-sub">RECOMAP nació de entrevistas reales con comerciantes de Valparaíso. Diseño desde la empatía.</p>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-av">CS</div>
+          <div><div class="team-name">Chris (Equipo)</div><div class="team-role">Diseño & Tecnología</div></div>
+        </div>
+        <div class="team-card">
+          <div class="team-av" style="background:var(--p300);">DS</div>
+          <div><div class="team-name">Diego Saavedra</div><div class="team-role">Investigación & UX</div></div>
+        </div>
+        <div class="team-card">
+          <div class="team-av" style="background:var(--p200);">FR</div>
+          <div><div class="team-name">Felipe Rojas</div><div class="team-role">Prototipado & Pruebas</div></div>
+        </div>
+        <div class="team-card">
+          <div class="team-av" style="background:var(--faint);color:var(--p600);">MM</div>
+          <div><div class="team-name">Miguel Muñoz</div><div class="team-role">Estrategia & Pitch</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6c: Stats -->
+  <div class="cierre-stats" id="cierre-stats">
+    <div class="stats-inner">
+      <div class="cs-eyebrow" style="justify-content:center;color:var(--p400);">Impacto proyectado</div>
+      <h3 class="cs-title" style="color:#fff;text-align:center;">Números que hablan</h3>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-num">+2.000</div>
+          <div class="stat-lbl">Comerciantes objetivo en Valparaíso</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">−40%</div>
+          <div class="stat-lbl">Reducción estimada de basura acumulada</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">$0</div>
+          <div class="stat-lbl">Costo para el comerciante</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">1 tap</div>
+          <div class="stat-lbl">Para reportar un problema al municipio</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="cierre-footer">
+    <div class="footer-logo">RECOMAP</div>
+    <div class="footer-copy">DuocUC Valparaíso · BIY1101 · 2025 · Proyecto RECOMAP</div>
+  </div>
+
+</section>
+
+<script>
+// ── MODALS ──
+const modalData = {
+  user1:{tag:'entrevistada',icon:'ti-user',title:'Catalina Maripangui',text:'44 años, comerciante en la Feria Mercado Cardonal. Señaló que los contenedores son escasos y muy separados entre sí, lo que desincentiva la limpieza de su sector.'},
+  user2:{tag:'entrevistada',icon:'ti-user',title:'María López',text:'39 años, comerciante de feria en San Sebastián. "En los cerros no llega nada — ni contenedores ni camiones. Valparaíso es una ciudad preciosa, pero la estamos descuidando."'},
+  'cta-descarga':{tag:'beta tester',icon:'ti-device-mobile-down',title:'Sé parte del piloto',text:'RECOMAP está en desarrollo. Regístrate como beta tester y serás de los primeros comerciantes en probarlo gratis en tu sector. Contáctanos en recomap@duocuc.cl'},
+  'cta-contacto':{tag:'contacto',icon:'ti-message',title:'Habla con el equipo',text:'Tenemos 10 minutos para mostrarte la app en acción. Escríbenos o acércate al stand DuocUC en la próxima feria universitaria.'},
+};
+function openModal(k){
+  const d=modalData[k]; if(!d)return;
+  document.getElementById('m-tag').textContent=d.tag;
+  document.getElementById('m-icon').className='ti '+d.icon;
+  document.getElementById('m-title').textContent=d.title;
+  document.getElementById('m-text').textContent=d.text;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(e){if(e.target===document.getElementById('modal'))closeModalBtn();}
+function closeModalBtn(){document.getElementById('modal').classList.remove('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModalBtn();});
+
+// ── SPLASH ──
+(function(){
+  const ring=document.getElementById('splRing');
+  const name=document.getElementById('splName');
+  const sub=document.getElementById('splSub');
+  const track=document.getElementById('splTrack');
+  const fill=document.getElementById('splFill');
+  const dots=document.getElementById('splDots');
+  const sp=document.getElementById('splash-screen');
+
+  // Lock scroll while splash is active
+  document.documentElement.style.overflow='hidden';
+
+  setTimeout(()=>ring.classList.add('on'),130);
+  setTimeout(()=>name.classList.add('on'),400);
+  setTimeout(()=>sub.classList.add('on'),640);
+  setTimeout(()=>track.classList.add('on'),800);
+  setTimeout(()=>fill.classList.add('go'),840);
+  setTimeout(()=>dots.classList.add('on'),1020);
+
+  setTimeout(()=>{
+    sp.classList.add('out');
+    document.documentElement.style.overflow='';
+  },5000);
+})();
+</script>
+</body>
+</html>
